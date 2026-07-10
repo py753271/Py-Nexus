@@ -15,6 +15,7 @@ Built with React 19, Express, and PostgreSQL, the platform implements strict tim
 ## 📊 Highlights
 
 * **Enterprise-grade Internship & Learning Management Platform** — Unified workflows for onboarding, curriculum modules tracking, and mentoring.
+* **Premium AI Chatbot Interface** — Real-time token streaming, active stream cancellation, continuous browser voice dictation, text-to-speech voice selector controls, and an inline metrics analytics dashboard.
 * **Role-Based Access Control (RBAC)** — Granular permission checks verified dynamically on every endpoint query.
 * **Two-Factor Authentication (2FA)** — Enhanced verification using Time-based One-Time Passwords (TOTP) and custom QR visualizers.
 * **Attendance Tracking with Geolocation** — Real-time coordinates logging utilizing native browser geolocation APIs.
@@ -54,17 +55,26 @@ Enterprise internship programs struggle with fragmented tools for attendance, co
 * **Cryptographic Certificates**: Completion certificates generated with cryptographically unique hashes verify completion on a public search route.
 * **AI Report Evaluation**: Report uploads are auto-reviewed by Gemini AI to submit grades and constructive critiques.
 
+### 🤖 Premium AI Chatbot Interface
+* **Server-Sent Events (SSE) Streaming**: Delivers instantaneous token response streaming using lightweight server-sent pipelines.
+* **Stream Cancellation**: Equips users with a cancel button that immediately aborts ongoing HTTP network streams using `AbortController`.
+* **Web Speech Voice AI Integration**:
+  - **Continuous Speech-to-Text (STT)**: Renders a microphone control enabling continuous dictation directly into the textarea with micro-permission rejection handlers.
+  - **Interactive Text-to-Speech (TTS)**: Reads response messages aloud utilizing native browser Web Speech synthesis, exposing Play/Pause/Stop triggers and a dynamic voice selector dropdown.
+* **Inline AI Performance Analytics**: Displays total request counts, average latency, API success rates, prompt cache hits, and a native CSS-rendered 7-day request volume histogram directly within the chatbot interface.
+* **A11y & Markdown Security**: Features full keyboard focus outlines, ARIA markup elements, Markdown structure formatting (headers, tables, lists, code snippets), and `DOMPurify` HTML client-side sanitization.
+
 ---
 
 ## 🎨 Tech Stack
 
 | Layer | Technologies | Key Libraries |
 | :--- | :--- | :--- |
-| **Frontend** | React 19, Vite | Lucide Icons, Recharts (Charts Engine), Vanilla CSS Variables |
-| **Backend API** | Node.js, Express.js | Cookie-Parser, Helmet (Headers), Express Rate Limit (DDoS Protection) |
+| **Frontend** | React 19, Vite | Lucide Icons, Recharts, DOMPurify (Sanitization), Web Speech API, Vanilla CSS Variables |
+| **Backend API** | Node.js, Express.js | Cookie-Parser, Helmet (Headers), Express Rate Limit (DDoS Protection), SSE |
 | **Database ORM** | PostgreSQL, Prisma client | Parameterized queries, Schema relations, Composite unique keys |
 | **Security & Auth** | JSON Web Tokens (JWT) | BcryptJS (Hashing), Speakeasy (TOTP), QRCode (2FA QR Generator) |
-| **AI Integration** | Gemini AI HTTPS Client | Gemini 1.5 Flash API calls with rule-based fallback handlers |
+| **AI Integration** | Gemini AI HTTPS Client | Gemini 1.5 Flash streaming/standard calls, prompt caching, rule-based fallback handlers |
 
 ---
 
@@ -245,6 +255,7 @@ Here is a preview of the platform in action:
 * **Attendance**: `POST /api/attendance/checkin`, `POST /api/attendance/checkout`, `GET /api/attendance/my-stats`
 * **Tasks**: `POST /api/tasks`, `GET /api/tasks`, `POST /api/tasks/submit`, `POST /api/tasks/review/:submissionId`
 * **Gemini AI**: `POST /api/ai/query`, `GET /api/ai/insights`, `GET /api/ai/recommendations`
+* **AI Chatbot & Analytics**: `POST /api/ai/query-stream` (Server-Sent Events streaming response), `GET /api/ai/analytics` (Metrics dashboard telemetry data)
 
 ---
 
