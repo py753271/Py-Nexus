@@ -1,9 +1,12 @@
 {
-  "dependencies": {
-    "@prisma/client": "^6.19.3",
-    "bcryptjs": "^3.0.3"
+  "name": "py-nexus-education",
+  "version": "0.1.0",
+  "private": true,
+  "description": "School and coaching management for principals and teachers",
+  "engines": {"node": ">=24"},
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node --test integration.cjs"
   },
-  "devDependencies": {
-    "prisma": "^6.19.3"
-  }
+  "dependencies": {"pg": "^8.22.0"}
 }
