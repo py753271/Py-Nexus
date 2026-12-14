@@ -1,32 +1,75 @@
-# Py Nexus • School and Coaching Management
+# Py Nexus | School and coaching management
 
-A two-portal application for schools and coaching centres. The principal enrolls teachers, searches read-only student records and handles concerns. Teachers enroll students, record attendance, assign classwork and raise concerns. Each institution uses a dedicated database. Changing SCHOOL_MODE only changes terminology.
+Py Nexus gives a principal or coaching head a searchable student directory and gives teachers a daily register. The same application supports school classes and coaching courses. Each installation uses one institution and one database.
 
-## Local review
+## What each role can do
 
-Use Node 24. Run the following in PowerShell from the repository root. Local SQLite uses built-in Node modules. Use fictional data for review.
+| Workflow | Principal or head | Teacher |
+| --- | --- | --- |
+| Staff | Enroll a teacher and assign a class or course | Sign in to the assigned group |
+| Students | Search all groups by name, student ID, roll number or group. Read records only. | Enroll students and view the assigned group |
+| Attendance | Review a student's attendance | Mark a full daily register and correct previous entries |
+| Assignments | Review work in a student's record | Assign work to the entire group with a due date |
+| Concerns | Reply to a teacher and resolve the concern | Raise a question or complaint for a student and read the reply |
+
+There are two staff roles. Students do not need accounts. A teacher belongs to one group. Teachers in the same group share assignments and attendance. Only the reporting teacher and the principal can see a concern.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  A[Mobile or desktop browser] --> B[Vercel static UI]
+  A -->|Same-origin staff requests| C[Vercel gateway]
+  C -->|HTTPS and shared secret| D[Render Node.js API]
+  D -->|Private connection| E[(PostgreSQL)]
+  F[Render health check] -->|GET /health| D
+```
+
+- **public/index.html** contains the responsive interface. Tables become compact records on phones.
+- **api/gateway.mjs** checks the browser origin and allowed actions. It forwards only the staff cookie to the configured API and keeps the gateway secret on the server.
+- **server.cjs** checks role and group membership on every action. Login uses scrypt password hashes and eight-hour sessions. The database stores a digest of the session token.
+- **schema.sql** defines staff, groups, students, sessions, attendance, assignments and concerns. A roll number is unique within a group. Each student has one attendance record per day.
+- **db.cjs** runs each change in a transaction. PostgreSQL uses a bounded pool. SQLite is for local review. Dates follow Asia/Kolkata.
+
+## Run locally on Windows
+
+Install Node.js 24 and open PowerShell at the repository root. Use fictional records while testing.
 
 ```powershell
-node --test integration.cjs
-$env:SCHOOL_SQLITE = Join-Path $HOME "nexus-review.sqlite"
+npm ci
+npm test
+$env:SCHOOL_SQLITE = Join-Path $HOME "py-nexus-school.sqlite"
 $env:SCHOOL_MODE = "school"
 $env:SCHOOL_NAME = "Example School"
 $env:SCHOOL_HEAD_EMAIL = "head@example.org"
-$env:SCHOOL_HEAD_NAME = "Principal"
-$env:SCHOOL_HEAD_PASSWORD = [System.Net.NetworkCredential]::new("", (Read-Host "Initial password (12+ characters)" -AsSecureString)).Password
-node server.cjs
+$env:SCHOOL_HEAD_PASSWORD = [System.Net.NetworkCredential]::new("", (Read-Host "Initial password, at least 12 characters" -AsSecureString)).Password
+npm start
 ```
 
-Open http://127.0.0.1:3100 in the same machine's browser. Remove SCHOOL_HEAD_PASSWORD from the shell after initial setup. Subsequent starts use the stored credentials. For coaching use SCHOOL_MODE=coaching and a different database path. The test uses only temporary SQLite databases.
+Open [the local portal](http://127.0.0.1:3100). The server creates the first head account only when the database has none. After stopping the first run, remove the bootstrap password with `Remove-Item Env:SCHOOL_HEAD_PASSWORD`. Changing the initial password variable does not reset an existing account.
 
-Sign in as head. Enroll a teacher and enter a class or course and a unique password. Sign out and sign in as that teacher to enroll students, mark a complete day's register, assign group work or raise a concern. Refresh to fetch changes made by other accounts. Search by name, ID, roll or group. The principal can view student records and respond to concerns. Only the reporting teacher and head can see that thread. Each teacher belongs to one group. Teachers sharing a group share its register and assignments. Dates use Asia/Kolkata.
+Sign in as head, enroll a teacher and enter a class name. Sign out and use the teacher account to enroll students. Record attendance, assign work and raise a concern. Sign back in as head to search the directory and reply. Refresh to see changes made by other staff.
 
-## PostgreSQL review
+For coaching, set SCHOOL_MODE to coaching and choose a separate database. The mode changes labels. It does not partition data.
 
-Run `npm install` in the project root to install the PostgreSQL driver. Set SCHOOL_DATABASE_URL to a dedicated PostgreSQL database URL using environment variables, not a committed file. This takes precedence over SQLite. The database user must be able to create tables and indexes on startup. The SQL file initializes empty databases and does not migrate old internship records. Test first on a disposable PostgreSQL instance. The local integration suite does not exercise PostgreSQL.
+## Tests
 
-All JSON routes require POST, Content-Type application/json and X-Nexus set to 1. /login accepts email and password. /state returns the signed-in account's scoped directory, attendance, tasks and concerns. /logout revokes the cookie. Principal writes use /teachers and /reply. Teacher writes use /students, /attendance, /assignments and /concerns. Each write runs in a transaction and returns refreshed state.
+```sh
+npm test
+npx playwright install chromium
+npm run test:browser
+```
 
-## Before live use
+The integration suite uses disposable SQLite databases. To exercise PostgreSQL, set NEXUS_TEST_PG to a dedicated test database URL with permission to create schemas. The suite creates and drops a temporary schema. Never set this variable on a live service. The gateway test uses a mock upstream. The browser test starts a separate local server and checks the staff workflows and page width at 320, 390, 768 and 1366 pixels. CHROME_PATH can point to a local Chromium executable.
 
-Run locally for review. Verify the UI in a browser and run PostgreSQL acceptance tests. Set up teacher password rotation and account recovery, staff deactivation, backups, audit history and retention before storing real student records. For production the server requires PostgreSQL and uses Secure cookies. Terminate HTTPS at a trusted proxy on the same host, set SCHOOL_ORIGIN to the exact HTTPS origin and configure appropriate rate limits. The server listens only on loopback.
+## Deploy the two services
+
+1. In Render, create a Blueprint from the branch containing [render.yaml](render.yaml). The template requests a free web service and PostgreSQL database in Singapore. Review availability, expiry and cost before confirming. Use test records on the free plan.
+2. Enter SCHOOL_NAME, SCHOOL_HEAD_EMAIL and SCHOOL_HEAD_PASSWORD in Render. Optionally set SCHOOL_HEAD_NAME and change SCHOOL_MODE. Render supplies SCHOOL_DATABASE_URL and generates GATEWAY_SECRET. Keep both private. Remove the bootstrap password after first setup.
+3. Check the Render service's /health path. It queries the database and should return HTTP 200. Production staff endpoints require the gateway secret.
+4. In Vercel, select the same repository and branch with the project root at the repository root. Use the Other preset and [vercel.json](vercel.json). Set RENDER_API_ORIGIN to the HTTPS Render service origin without a trailing slash. Copy the matching GATEWAY_SECRET into Vercel's server environment. Never give an untrusted preview access to the production database.
+5. Deploy Vercel. Confirm login, logout, a teacher enrollment, attendance and a concern reply with fictional records. A working sign-in page alone does not verify the API. The Render API and the Vercel gateway must agree on the same secret.
+
+## Operating limits
+
+The current scope is a small institution. Each refresh loads the authorized directory and history. The sign-in limiter is per process and per email. Before using live student records, arrange durable database backups and test restoration, implement staff deactivation and password recovery, define retention and audit requirements, and validate access with your institution. The schema initializes an empty database. It does not import records from earlier applications. Back up the database before any future schema migration.
