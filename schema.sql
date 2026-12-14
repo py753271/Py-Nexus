@@ -34,3 +34,10 @@ CREATE TABLE IF NOT EXISTS edu_concern (
   resolved_by TEXT REFERENCES edu_staff(id), created BIGINT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS edu_inbox ON edu_concern(teacher,created);
+
+-- Retain consumed request IDs so an old deployment cannot replay a reset.
+CREATE TABLE IF NOT EXISTS edu_head_reset (
+  request_id TEXT PRIMARY KEY,
+  staff TEXT NOT NULL REFERENCES edu_staff(id),
+  applied_at BIGINT NOT NULL
+);

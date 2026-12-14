@@ -1,7 +1,9 @@
 const http = require('node:http')
 const crypto = require('node:crypto')
 const scrypt = require('node:util').promisify(crypto.scrypt)
-const html = require('node:fs').readFileSync(__dirname + '/frontend/public/index.html')
+const html = require('node:fs').readFileSync(
+  __dirname + '/frontend/public/index.html',
+)
 const env = process.env,
   uid = () => crypto.randomUUID()
 const day = () =>
@@ -201,6 +203,59 @@ async function change(sql, u, path, b) {
     }
   } else fail(403, 'Action unavailable to teachers.')
 }
+// Only the hosting administrator can supply these values. No public reset route.
+async function recoverPrincipal(tx) {
+  const request = env.SCHOOL_HEAD_RESET_ID?.trim()
+  if (!request) return
+  if (!/^[A-Za-z0-9_-]{8,80}$/.test(request)) {
+    console.warn('Principal reset skipped. Use an 8–80 character request ID.')
+    return
+  }
+  const [used] = await tx((sql) =>
+    sql('SELECT 1 FROM edu_head_reset WHERE request_id=?', request),
+  )
+  if (used) return
+  const [head] = await tx((sql) =>
+    sql("SELECT id,email FROM edu_staff WHERE kind='principal'"),
+  )
+  if (!head || env.SCHOOL_HEAD_EMAIL?.trim().toLowerCase() !== head.email) {
+    console.warn('Principal reset skipped. Check SCHOOL_HEAD_EMAIL.')
+    return
+  }
+  let next
+  try {
+    next = await digest(env.SCHOOL_HEAD_PASSWORD)
+  } catch (e) {
+    if (e.status !== 400) throw e
+    console.warn(
+      'Principal reset skipped. Use a password of 12–128 characters.',
+    )
+    return
+  }
+  const applied = await tx(async (sql) => {
+    const claimed = await sql(
+      'INSERT INTO edu_head_reset VALUES(?,?,?) ON CONFLICT(request_id) DO NOTHING RETURNING request_id',
+      request,
+      head.id,
+      Date.now(),
+    )
+    if (!claimed.length) return false
+    const changed = await sql(
+      "UPDATE edu_staff SET digest=? WHERE id=? AND kind='principal' AND email=? RETURNING id",
+      next,
+      head.id,
+      head.email,
+    )
+    if (!changed.length) throw Error('Principal changed during recovery')
+    await sql('DELETE FROM edu_session WHERE staff=?', head.id)
+    return true
+  })
+  if (applied)
+    console.log(
+      'Principal password reset completed. Previous sessions revoked.',
+    )
+}
+
 async function start() {
   const production = env.NODE_ENV === 'production'
   if (production && !(env.GATEWAY_SECRET?.length >= 32))
@@ -221,6 +276,7 @@ async function start() {
       ),
     )
   }
+  await recoverPrincipal(tx)
   const attempts = new Map()
   const server = http.createServer(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store')
@@ -325,7 +381,7 @@ async function start() {
       }
       const result = await tx(async (sql) => {
         const [u] = await sql(
-          'SELECT s.* FROM edu_staff s JOIN edu_session a ON s.id=a.staff WHERE a.token=? AND a.expires>?',
+          'SELECT s.* FROM edu_staff s JOIN edu_session a ON s.id=a.staff WHERE a.token=? AND a.expires>? AND NOT EXISTS (SELECT 1 FROM edu_head_reset r WHERE r.staff=s.id AND r.applied_at>=a.expires-28800000)',
           token,
           Date.now(),
         )

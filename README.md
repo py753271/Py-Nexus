@@ -52,6 +52,17 @@ Sign in as head, enroll a teacher and enter a class name. Sign out and use the t
 
 For coaching, set SCHOOL_MODE to coaching and choose a separate database. The mode changes labels. It does not partition data.
 
+## Principal password recovery
+
+Only a trusted hosting administrator can reset the principal password. Open the Render web service environment settings.
+
+1. Keep `SCHOOL_HEAD_EMAIL` set to the existing principal email.
+2. Set `SCHOOL_HEAD_PASSWORD` to a fresh password of 12–128 characters. Set `SCHOOL_HEAD_RESET_ID` to a new unique request label such as a UUID. Use letters, digits, hyphens or underscores, 8–80 characters.
+3. Save and deploy both changes together. Check the service logs for “Principal password reset completed” and sign in with the new password. A rejected reset leaves the previous account intact.
+4. Remove the password and request ID from the service environment after verification. Never put a password in Git, logs or chat.
+
+A successful reset revokes all principal sessions. A consumed ID cannot run twice, even after a restart. Teacher accounts and school records are unaffected. The login page does not accept reset requests.
+
 ## Tests
 
 ```sh
@@ -72,4 +83,4 @@ The integration suite uses disposable SQLite databases. To exercise PostgreSQL, 
 
 ## Operating limits
 
-The current scope is a small institution. Each refresh loads the authorized directory and history. The sign-in limiter is per process and per email. Before using live student records, arrange durable database backups and test restoration, implement staff deactivation and password recovery, define retention and audit requirements, and validate access with your institution. The schema initializes an empty database. It does not import records from earlier applications. Back up the database before any future schema migration.
+The current scope is a small institution. Each refresh loads the authorized directory and history. The sign-in limiter is per process and per email. Before using live student records, arrange durable database backups and test restoration, implement staff deactivation and teacher password recovery, define retention and audit requirements, and validate access with your institution. The schema initializes an empty database. It does not import records from earlier applications. Back up the database before any future schema migration.

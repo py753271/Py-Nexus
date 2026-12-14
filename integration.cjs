@@ -21,6 +21,7 @@ test('School and coaching portal workflows', async (t) => {
       await pg.end()
     })
   }
+  delete process.env.SCHOOL_HEAD_RESET_ID
   delete process.env.SCHOOL_ORIGIN
   Object.assign(process.env, {
     SCHOOL_SQLITE: dir + '/test.db',
@@ -126,6 +127,32 @@ test('School and coaching portal workflows', async (t) => {
   await new Promise((resolve) => server.close(resolve))
   await boot()
   assert.equal((await head('state')).students.length, 3)
+  const restart = async () => {
+    await new Promise((resolve) => server.close(resolve))
+    await boot()
+  }
+  process.env.SCHOOL_HEAD_RESET_ID = 'rotation-001'
+  process.env.SCHOOL_HEAD_PASSWORD = 'short'
+  await restart()
+  assert.equal((await head('state')).students.length, 3)
+  const replacement = require('node:crypto').randomBytes(24).toString('hex')
+  process.env.SCHOOL_HEAD_PASSWORD = replacement
+  process.env.SCHOOL_HEAD_EMAIL = 'unknown@example.org'
+  await restart()
+  assert.equal((await head('state')).students.length, 3)
+  const email = 'principal@example.org'
+  process.env.SCHOOL_HEAD_EMAIL = email
+  await restart()
+  await head('state', {}, 401)
+  await head('login', { email, password }, 401)
+  await head('login', { email, password: replacement })
+  assert.equal((await head('state')).students.length, 3)
+  assert.equal((await a('state')).issues[0].reply, 'Done')
+  process.env.SCHOOL_HEAD_PASSWORD = password
+  await restart()
+  assert.equal((await head('state')).students.length, 3)
+  await client()('login', { email, password }, 401)
+  delete process.env.SCHOOL_HEAD_RESET_ID
   delete process.env.SCHOOL_DATABASE_URL
   process.env.SCHOOL_SQLITE = dir + '/coaching.db'
   process.env.SCHOOL_MODE = 'coaching'
