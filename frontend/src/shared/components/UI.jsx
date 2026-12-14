@@ -17,7 +17,7 @@ export const Avatar = ({ initials, size = "md" }) => {
   return (
     <div
       className={`${sizes[size]} rounded-full flex items-center justify-center font-bold text-white flex-shrink-0 shadow-sm border-2 border-white/20 px-1`}
-      style={{ background: "linear-gradient(135deg, #64748b, #475569)" }}
+      style={{ background: "#475569" }}
     >
       {initials}
     </div>
@@ -48,26 +48,21 @@ export const Badge = ({ children, variant = "default" }) => {
 export const Card = ({ children, className = "", hover = false, onClick, style = {} }) => (
   <div
     onClick={onClick}
-    className={`rounded-2xl transition-all duration-300 ${className}`}
+    className={`rounded-xl transition-colors duration-150 ${className}`}
     style={{
       background: "var(--card)",
       color: "var(--card-foreground)",
       border: "1px solid var(--border)",
-      boxShadow: "0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -2px rgba(0,0,0,0.02)",
       cursor: onClick || hover ? "pointer" : "default",
       ...style
     }}
     onMouseEnter={e => {
       if (hover || onClick) {
-        e.currentTarget.style.boxShadow = "0 20px 25px -5px rgba(0,0,0,0.08), 0 8px 10px -6px rgba(0,0,0,0.01)";
-        e.currentTarget.style.transform = "translateY(-4px)";
-        e.currentTarget.style.borderColor = "#ff6d3444";
+        e.currentTarget.style.borderColor = "var(--muted)";
       }
     }}
     onMouseLeave={e => {
       if (hover || onClick) {
-        e.currentTarget.style.boxShadow = "0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -2px rgba(0,0,0,0.02)";
-        e.currentTarget.style.transform = "translateY(0)";
         e.currentTarget.style.borderColor = "var(--border)";
       }
     }}
@@ -78,20 +73,15 @@ export const Card = ({ children, className = "", hover = false, onClick, style =
 
 /* ── StatCard ────────────────────────────────── */
 export const StatCard = ({ title, value, icon: Icon, trend, color = "#64748b", subtitle }) => (
-  <Card className="p-6 overflow-hidden relative group">
-    <div
-      className="absolute top-0 right-0 w-24 h-24 -mr-8 -mt-8 opacity-5 group-hover:opacity-10 transition-opacity rounded-full"
-      style={{ background: color }}
-    />
-
+  <Card className="p-5 overflow-hidden relative">
     <div className="flex items-start justify-between relative z-10">
       <div>
-        <p className="text-xs font-bold uppercase tracking-wider mb-1" style={{ color: "var(--muted)" }}>{title}</p>
-        <p className="text-3xl font-black tracking-tight" style={{ color: "var(--foreground)" }}>{value}</p>
+        <p className="text-sm font-medium mb-1" style={{ color: "var(--muted)" }}>{title}</p>
+        <p className="text-2xl font-semibold tracking-tight" style={{ color: "var(--foreground)" }}>{value}</p>
         {subtitle && <p className="text-xs mt-1 font-medium" style={{ color: "var(--muted)" }}>{subtitle}</p>}
       </div>
       <div
-        className="p-3 rounded-xl shadow-inner transition-transform group-hover:scale-110"
+        className="p-2 rounded-lg"
         style={{
           background: color === "#ff6d34" ? "rgba(255,109,52,0.15)" : color === "#00bea3" ? "rgba(0,190,163,0.15)" : `${color}25`
         }}
@@ -139,8 +129,8 @@ export const SectionHeader = ({ title, subtitle, action }) => (
 export const PrimaryButton = ({ children, onClick, className = "", icon: Icon, style = {} }) => (
   <button
     onClick={onClick}
-    className={`flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white shadow-lg shadow-orange-500/20 active:scale-95 transition-all ${className}`}
-    style={{ background: "linear-gradient(135deg, #ff6d34, #ff8255)", ...style }}
+    className={`flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white hover:brightness-95 transition-colors ${className}`}
+    style={{ background: "#1d4ed8", ...style }}
   >
     {Icon && <Icon size={16} strokeWidth={2.5} />}
     {children}
@@ -151,8 +141,8 @@ export const PrimaryButton = ({ children, onClick, className = "", icon: Icon, s
 export const GreenButton = ({ children, onClick, className = "", icon: Icon, style = {} }) => (
   <button
     onClick={onClick}
-    className={`flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white shadow-lg shadow-emerald-500/20 active:scale-95 transition-all ${className}`}
-    style={{ background: "linear-gradient(135deg, #00bea3, #15d1b7)", ...style }}
+    className={`flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white hover:brightness-95 transition-colors ${className}`}
+    style={{ background: "#047857", ...style }}
   >
     {Icon && <Icon size={16} strokeWidth={2.5} />}
     {children}
