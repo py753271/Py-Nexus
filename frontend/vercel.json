@@ -1,8 +1,8 @@
 {
   "framework": null,
-  "buildCommand": "npm test",
-  "outputDirectory": "public",
-  "functions": { "api/gateway.mjs": { "maxDuration": 60 } },
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "functions": { "api/gateway.js": { "maxDuration": 60 } },
   "headers": [
     {
       "source": "/(.*)",

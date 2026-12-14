@@ -25,8 +25,8 @@ flowchart TD
   F[Render health check] -->|GET /health| D
 ```
 
-- **public/index.html** contains the responsive interface. Tables become compact records on phones.
-- **api/gateway.mjs** checks the browser origin and allowed actions. It forwards only the staff cookie to the configured API and keeps the gateway secret on the server.
+- **frontend/public/index.html** contains the responsive interface. Tables become compact records on phones.
+- **frontend/api/gateway.js** checks the browser origin and allowed actions. It forwards only the staff cookie to the configured API and keeps the gateway secret on the server.
 - **server.cjs** checks role and group membership on every action. Login uses scrypt password hashes and eight-hour sessions. The database stores a digest of the session token.
 - **schema.sql** defines staff, groups, students, sessions, attendance, assignments and concerns. A roll number is unique within a group. Each student has one attendance record per day.
 - **db.cjs** runs each change in a transaction. PostgreSQL uses a bounded pool. SQLite is for local review. Dates follow Asia/Kolkata.
@@ -67,7 +67,7 @@ The integration suite uses disposable SQLite databases. To exercise PostgreSQL, 
 1. In Render, create a Blueprint from the branch containing [render.yaml](render.yaml). The template requests a free web service and PostgreSQL database in Singapore. Review availability, expiry and cost before confirming. Use test records on the free plan.
 2. Enter SCHOOL_NAME, SCHOOL_HEAD_EMAIL and SCHOOL_HEAD_PASSWORD in Render. Optionally set SCHOOL_HEAD_NAME and change SCHOOL_MODE. Render supplies SCHOOL_DATABASE_URL and generates GATEWAY_SECRET. Keep both private. Remove the bootstrap password after first setup.
 3. Check the Render service's /health path. It queries the database and should return HTTP 200. Production staff endpoints require the gateway secret.
-4. In Vercel, select the same repository and branch with the project root at the repository root. Use the Other preset and [vercel.json](vercel.json). Set RENDER_API_ORIGIN to the HTTPS Render service origin without a trailing slash. Copy the matching GATEWAY_SECRET into Vercel's server environment. Never give an untrusted preview access to the production database.
+4. In Vercel, select the same repository and branch with the project root set to `frontend`. The build copies only the web page into `dist`. Use [frontend/vercel.json](frontend/vercel.json). Set RENDER_API_ORIGIN to the HTTPS Render service origin without a trailing slash. Copy the matching GATEWAY_SECRET into Vercel's server environment. Never give an untrusted preview access to the production database.
 5. Deploy Vercel. Confirm login, logout, a teacher enrollment, attendance and a concern reply with fictional records. A working sign-in page alone does not verify the API. The Render API and the Vercel gateway must agree on the same secret.
 
 ## Operating limits

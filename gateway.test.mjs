@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import handler from './api/gateway.mjs'
+import handler from './frontend/api/gateway.js'
 test('gateway restricts routes, origin and session cookies', async (t) => {
   process.env.GATEWAY_SECRET = 'x'.repeat(32)
   process.env.RENDER_API_ORIGIN = 'https://example.org'

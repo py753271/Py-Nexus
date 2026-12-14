@@ -1,7 +1,7 @@
 const http = require('node:http')
 const crypto = require('node:crypto')
 const scrypt = require('node:util').promisify(crypto.scrypt)
-const html = require('node:fs').readFileSync(__dirname + '/public/index.html')
+const html = require('node:fs').readFileSync(__dirname + '/frontend/public/index.html')
 const env = process.env,
   uid = () => crypto.randomUUID()
 const day = () =>
