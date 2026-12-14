@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import UserApp  from "./user/App";
 import AdminApp from "./admin/App";
-import { Card, PrimaryButton, Avatar } from "./shared/components/UI";
+import { Card } from "./shared/components/UI";
 import { ShieldCheck, KeyRound, Lock, User, Mail } from "lucide-react";
 import { useUser } from "./context/UserContext";
 
@@ -95,7 +95,7 @@ const AuthGate = () => {
   if (authLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900">
-        <div className="w-12 h-12 border-4 border-orange-500 border-t-transparent rounded-full animate-spin" />
+        <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -119,18 +119,18 @@ const AuthGate = () => {
     <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-900 transition-colors duration-500">
       <div className="max-w-md w-full">
         {!authPortal ? (
-          <Card className="p-8 text-center animate-in fade-in zoom-in duration-500">
+          <Card className="p-5 sm:p-8 text-center">
             <div className="flex justify-center mb-6">
-              <img src="/logo.png" alt="Logo" className="h-16 w-auto object-contain" onError={(e) => e.target.style.display='none'} />
+              <img src="/logo.png" alt="Py Nexus" className="h-12 w-auto object-contain" onError={(e) => e.target.style.display='none'} />
             </div>
             <p className="text-slate-500 dark:text-slate-400 mb-8 font-medium">Select your portal to continue</p>
             
             <div className="space-y-4">
               <button 
                 onClick={() => handlePortalSelect("admin")}
-                className="w-full group p-4 rounded-2xl border-2 border-slate-100 dark:border-slate-800 hover:border-orange-500 dark:hover:border-orange-500 hover:bg-orange-50 dark:hover:bg-orange-500/5 transition-all text-left flex items-center gap-4"
+                className="w-full group p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-500/5 transition-all text-left flex items-center gap-4"
               >
-                <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center group-hover:bg-orange-500 group-hover:text-white transition-colors">
+                <div className="w-12 h-12 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center group-hover:bg-blue-500 group-hover:text-white transition-colors">
                   <Lock size={20} />
                 </div>
                 <div>
@@ -141,10 +141,10 @@ const AuthGate = () => {
 
               <button 
                 onClick={() => handlePortalSelect("intern")}
-                className="w-full group p-4 rounded-2xl border-2 border-slate-100 dark:border-slate-800 hover:border-emerald-500 dark:hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-500/5 transition-all text-left flex items-center gap-4"
+                className="w-full group p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-500/5 transition-all text-left flex items-center gap-4"
               >
-                 <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center group-hover:bg-emerald-500 group-hover:text-white transition-colors">
-                  <Avatar initials="UN" size="sm" />
+                 <div className="w-12 h-12 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center group-hover:bg-blue-500 group-hover:text-white transition-colors">
+                  <User size={20} />
                 </div>
                 <div>
                   <p className="font-bold text-slate-900 dark:text-white">Intern Portal</p>
@@ -154,14 +154,14 @@ const AuthGate = () => {
             </div>
           </Card>
         ) : (
-          <Card className="p-8 animate-in slide-in-from-bottom duration-500">
+          <Card className="p-5 sm:p-8">
             <div className="text-center mb-6">
               <div className="flex justify-center mb-4">
-                <div className="p-3 rounded-2xl bg-blue-500/10 text-blue-600">
+                <div className="p-3 rounded-lg bg-blue-500/10 text-blue-600">
                   {is2FA ? <ShieldCheck size={32} /> : <KeyRound size={32} />}
                 </div>
               </div>
-              <h2 className="text-2xl font-black tracking-tight mb-2">
+              <h2 className="text-2xl font-semibold tracking-tight mb-2">
                 {authPortal === "admin" ? "Admin Portal" : "Intern Portal"} - {is2FA ? "Security Check" : (isSignUp ? "Sign Up" : "Login")}
               </h2>
               <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">
@@ -172,7 +172,7 @@ const AuthGate = () => {
             <div className="space-y-4">
               {is2FA ? (
                 <>
-                  <div className="flex items-center border-2 border-slate-100 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-800/50 px-4 focus-within:border-blue-500 transition-all">
+                  <div className="flex items-center border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-800/50 px-4 focus-within:border-blue-500 transition-all">
                     <ShieldCheck size={20} className="text-slate-400" />
                     <input 
                       type="text"
@@ -187,7 +187,7 @@ const AuthGate = () => {
                   <button 
                     onClick={handle2FASubmit} 
                     disabled={loading || otp.length !== 6} 
-                    className="w-full py-4 rounded-2xl text-lg font-black uppercase tracking-widest text-white transition-all active:scale-95 shadow-xl disabled:opacity-50 mt-2 bg-gradient-to-r from-blue-500 to-indigo-600 shadow-blue-500/20"
+                    className="w-full py-3 rounded-lg text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 transition-colors disabled:opacity-50 mt-2"
                   >
                     {loading ? "Verifying..." : "Authenticate"}
                   </button>
@@ -203,7 +203,7 @@ const AuthGate = () => {
               ) : (
                 <>
                   {isSignUp && (
-                    <div className="flex items-center border-2 border-slate-100 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-800/50 px-4 focus-within:border-blue-500 transition-all">
+                    <div className="flex items-center border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-800/50 px-4 focus-within:border-blue-500 transition-all">
                       <User size={20} className="text-slate-400" />
                       <input 
                         type="text"
@@ -215,7 +215,7 @@ const AuthGate = () => {
                     </div>
                   )}
 
-                  <div className="flex items-center border-2 border-slate-100 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-800/50 px-4 focus-within:border-blue-500 transition-all">
+                  <div className="flex items-center border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-800/50 px-4 focus-within:border-blue-500 transition-all">
                     <Mail size={20} className="text-slate-400" />
                     <input 
                       type="email"
@@ -226,7 +226,7 @@ const AuthGate = () => {
                     />
                   </div>
 
-                  <div className="flex items-center border-2 border-slate-100 dark:border-slate-800 rounded-2xl bg-slate-50 dark:bg-slate-800/50 px-4 focus-within:border-blue-500 transition-all">
+                  <div className="flex items-center border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-800/50 px-4 focus-within:border-blue-500 transition-all">
                     <Lock size={20} className="text-slate-400" />
                     <input 
                       type="password"
@@ -242,11 +242,7 @@ const AuthGate = () => {
                   <button 
                     onClick={handleSubmit} 
                     disabled={loading} 
-                    className={`w-full py-4 rounded-2xl text-lg font-black uppercase tracking-widest text-white transition-all active:scale-95 shadow-xl disabled:opacity-50 mt-2 ${
-                      authPortal === 'admin' 
-                        ? 'bg-gradient-to-r from-orange-500 to-orange-600 shadow-orange-500/20' 
-                        : 'bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-emerald-500/20'
-                    }`}
+                    className="w-full py-3 rounded-lg text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 transition-colors disabled:opacity-50 mt-2"
                   >
                     {loading ? "Processing..." : (isSignUp ? "Create Account" : "Verify & Continue")}
                   </button>
@@ -267,31 +263,31 @@ const AuthGate = () => {
                   </div>
 
                   {!isSignUp && (
-                    <div className="mt-6 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/10 text-xs">
-                      <p className="font-bold text-slate-700 dark:text-slate-300 mb-2">💡 Quick Demo Access:</p>
+                    <details className="mt-5 text-xs">
+                      <summary className="cursor-pointer font-medium text-slate-600 dark:text-slate-300 mb-2">Demo accounts</summary>
                       {authPortal === "admin" ? (
                         <div className="space-y-1.5">
                           <button 
                             type="button"
                             onClick={() => { setEmail("admin@py_nexus.dev"); setPassword("admin123"); }}
-                            className="w-full text-left py-1.5 px-2 rounded-xl hover:bg-slate-200/50 dark:hover:bg-slate-800/40 transition-colors flex items-center justify-between text-slate-600 dark:text-slate-400 font-mono text-[11px]"
+                            className="w-full text-left py-1.5 px-2 rounded-lg hover:bg-slate-200/50 dark:hover:bg-slate-800/40 transition-colors flex items-center justify-between text-slate-600 dark:text-slate-400 font-mono text-[11px]"
                           >
                             <div>
                               <span className="font-semibold text-slate-800 dark:text-slate-200">admin@py_nexus.dev</span>
                               <span className="text-[10px] text-slate-400 block">Password: admin123 (Admin)</span>
                             </div>
-                            <span className="bg-orange-500/10 text-orange-500 px-1.5 py-0.5 rounded text-[9px] font-bold font-sans">Autofill</span>
+                            <span className="bg-blue-500/10 text-blue-500 px-1.5 py-0.5 rounded text-[9px] font-bold font-sans">Autofill</span>
                           </button>
                           <button 
                             type="button"
                             onClick={() => { setEmail("superadmin@py_nexus.dev"); setPassword("superadmin123"); }}
-                            className="w-full text-left py-1.5 px-2 rounded-xl hover:bg-slate-200/50 dark:hover:bg-slate-800/40 transition-colors flex items-center justify-between text-slate-600 dark:text-slate-400 font-mono text-[11px]"
+                            className="w-full text-left py-1.5 px-2 rounded-lg hover:bg-slate-200/50 dark:hover:bg-slate-800/40 transition-colors flex items-center justify-between text-slate-600 dark:text-slate-400 font-mono text-[11px]"
                           >
                             <div>
                               <span className="font-semibold text-slate-800 dark:text-slate-200">superadmin@py_nexus.dev</span>
                               <span className="text-[10px] text-slate-400 block">Password: superadmin123 (Super Admin)</span>
                             </div>
-                            <span className="bg-orange-500/10 text-orange-500 px-1.5 py-0.5 rounded text-[9px] font-bold font-sans">Autofill</span>
+                            <span className="bg-blue-500/10 text-blue-500 px-1.5 py-0.5 rounded text-[9px] font-bold font-sans">Autofill</span>
                           </button>
                         </div>
                       ) : (
@@ -299,37 +295,31 @@ const AuthGate = () => {
                           <button 
                             type="button"
                             onClick={() => { setEmail("maria@student.dev"); setPassword("student123"); }}
-                            className="w-full text-left py-1.5 px-2 rounded-xl hover:bg-slate-200/50 dark:hover:bg-slate-800/40 transition-colors flex items-center justify-between text-slate-600 dark:text-slate-400 font-mono text-[11px]"
+                            className="w-full text-left py-1.5 px-2 rounded-lg hover:bg-slate-200/50 dark:hover:bg-slate-800/40 transition-colors flex items-center justify-between text-slate-600 dark:text-slate-400 font-mono text-[11px]"
                           >
                             <div>
                               <span className="font-semibold text-slate-800 dark:text-slate-200">maria@student.dev</span>
                               <span className="text-[10px] text-slate-400 block">Password: student123 (Student)</span>
                             </div>
-                            <span className="bg-emerald-500/10 text-emerald-500 px-1.5 py-0.5 rounded text-[9px] font-bold font-sans">Autofill</span>
+                            <span className="bg-blue-500/10 text-blue-500 px-1.5 py-0.5 rounded text-[9px] font-bold font-sans">Autofill</span>
                           </button>
                           <button 
                             type="button"
                             onClick={() => { setEmail("intern@py_nexus.dev"); setPassword("intern123"); }}
-                            className="w-full text-left py-1.5 px-2 rounded-xl hover:bg-slate-200/50 dark:hover:bg-slate-800/40 transition-colors flex items-center justify-between text-slate-600 dark:text-slate-400 font-mono text-[11px]"
+                            className="w-full text-left py-1.5 px-2 rounded-lg hover:bg-slate-200/50 dark:hover:bg-slate-800/40 transition-colors flex items-center justify-between text-slate-600 dark:text-slate-400 font-mono text-[11px]"
                           >
                             <div>
                               <span className="font-semibold text-slate-800 dark:text-slate-200">intern@py_nexus.dev</span>
                               <span className="text-[10px] text-slate-400 block">Password: intern123 (Intern)</span>
                             </div>
-                            <span className="bg-emerald-500/10 text-emerald-500 px-1.5 py-0.5 rounded text-[9px] font-bold font-sans">Autofill</span>
+                            <span className="bg-blue-500/10 text-blue-500 px-1.5 py-0.5 rounded text-[9px] font-bold font-sans">Autofill</span>
                           </button>
                         </div>
                       )}
-                    </div>
+                    </details>
                   )}
                 </>
               )}
-            </div>
-
-            <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 text-center">
-              <p className="text-[10px] uppercase tracking-widest font-black text-slate-300">
-                Secured by Py Nexus API
-              </p>
             </div>
           </Card>
         )}
