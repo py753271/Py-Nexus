@@ -1,9 +1,20 @@
 {
+  "name": "py-nexus-education",
+  "version": "0.1.0",
+  "private": true,
+  "description": "School and coaching management for principals and teachers",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node --test integration.cjs gateway.test.mjs",
+    "test:browser": "node browser.cjs"
+  },
   "dependencies": {
-    "@prisma/client": "^6.19.3",
-    "bcryptjs": "^3.0.3"
+    "pg": "^8.22.0"
   },
   "devDependencies": {
-    "prisma": "^6.19.3"
+    "playwright": "^1.62.1"
   }
 }
